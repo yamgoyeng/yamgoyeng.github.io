@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/devicon@2.16.0/devicon.min.css">
 <style>
   :root{
     --bg:#0a0a0b; --bg2:#111113; --line:#1f1f23; --text:#ececea; --muted:#8a8a90;
@@ -137,7 +138,7 @@
     <div class="wrap">
       <!-- foto.jpg harus ada di folder yang sama dengan index.html -->
       <!-- Kalau foto.jpg belum ada, otomatis tampil logo -->
-      <div class="avatar reveal"><img src="foto.png" alt="Ham" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='foto.jpg';return}this.outerHTML='&lt;svg class=&quot;mark&quot; viewBox=&quot;0 0 40 40&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M13 11v18M13 20h14M27 16v13&quot; stroke=&quot;#ececea&quot; stroke-width=&quot;3.2&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;circle class=&quot;dot&quot; cx=&quot;27&quot; cy=&quot;10.5&quot; r=&quot;2.2&quot; fill=&quot;#6ee7b7&quot;/&gt;&lt;/svg&gt;'"></div>
+      <div class="avatar reveal"><img src="foto.jpeg" alt="Ham" onerror="var n=['foto.jpg','foto.png'],i=+(this.dataset.i||0);if(i<n.length){this.dataset.i=i+1;this.src=n[i];return}this.outerHTML='&lt;svg class=&quot;mark&quot; viewBox=&quot;0 0 40 40&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M13 11v18M13 20h14M27 16v13&quot; stroke=&quot;#ececea&quot; stroke-width=&quot;3.2&quot; stroke-linecap=&quot;round&quot; fill=&quot;none&quot;/&gt;&lt;circle class=&quot;dot&quot; cx=&quot;27&quot; cy=&quot;10.5&quot; r=&quot;2.2&quot; fill=&quot;#6ee7b7&quot;/&gt;&lt;/svg&gt;'"></div>
       <div class="hello reveal">// hello world, I'm</div>
       <h1 class="reveal">Ham.</h1>
       <div class="typed reveal"><b id="typed"></b><span class="caret"></span></div>
@@ -220,24 +221,42 @@
     .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;animation:pulse 1.6s infinite}
     @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(110,231,183,.6)}100%{box-shadow:0 0 0 10px rgba(110,231,183,0)}}
   </style>
-  <section id="skills"><div class="wrap">
+  <style>
+    #skills{position:relative;overflow:hidden}
+    #skills .wrap{position:relative;z-index:1}
+    .floaters{position:absolute;inset:0;pointer-events:none;z-index:0}
+    .floaters i{position:absolute;left:var(--l);top:var(--t);font-size:var(--s);color:var(--muted);opacity:.13;
+      animation:float var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
+    @keyframes float{from{transform:translateY(-10px) rotate(-6deg)}to{transform:translateY(12px) rotate(6deg)}}
+    .card .icon i{font-size:26px;color:var(--accent)}
+    .card .icon{height:28px}
+  </style>
+  <section id="skills">
+    <div class="floaters" aria-hidden="true">
+      <i class="devicon-html5-plain" style="--l:4%;--t:14%;--s:54px;--d:7s;--dl:0s"></i>
+      <i class="devicon-css3-plain" style="--l:88%;--t:10%;--s:46px;--d:8s;--dl:-2s"></i>
+      <i class="devicon-javascript-plain" style="--l:80%;--t:68%;--s:58px;--d:9s;--dl:-4s"></i>
+      <i class="devicon-figma-plain" style="--l:8%;--t:74%;--s:44px;--d:6.5s;--dl:-1s"></i>
+      <i class="devicon-android-plain" style="--l:48%;--t:88%;--s:38px;--d:8.5s;--dl:-3s"></i>
+    </div>
+  <div class="wrap">
     <span class="label reveal">skills</span>
     <h2 class="reveal scramble">What I work with.</h2>
     <div class="skills">
       <div class="card tilt reveal">
-        <div class="icon">&lt;/&gt;</div>
+        <div class="icon"><i class="devicon-html5-plain"></i> <i class="devicon-css3-plain"></i></div>
         <h3>HTML &amp; CSS</h3>
         <p>Building page structure, layouts and responsive styling.</p>
         <div class="bar"><span data-w="60%"></span></div>
       </div>
       <div class="card tilt reveal">
-        <div class="icon">{ js }</div>
+        <div class="icon"><i class="devicon-javascript-plain"></i></div>
         <h3>JavaScript</h3>
         <p>Adding interactivity: DOM, events and small UI logic.</p>
         <div class="bar"><span data-w="40%"></span></div>
       </div>
       <div class="card tilt reveal">
-        <div class="icon">◇ ui</div>
+        <div class="icon"><i class="devicon-figma-plain"></i></div>
         <h3>Figma / UI Design</h3>
         <p>Wireframes, mockups and clean interface layouts.</p>
         <div class="bar"><span data-w="50%"></span></div>
