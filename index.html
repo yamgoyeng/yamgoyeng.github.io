@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ham — IT Student</title>
+<meta name="claude:search" content="A dark, minimal personal portfolio website for an IT student with a terminal-style boot screen, an interactive particle constellation that reacts to touch and cursor, scrambling headings, a scrolling keyword band and 3D tilting cards. Visitors scroll through about, skills, past organization experience, upcoming projects and contact, and can type commands into a small terminal, including a hidden matrix-rain easter egg.">
+<meta name="description" content="Portfolio of Ham, IT student at Telkom University Jakarta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230a0a0b'/%3E%3Cpath d='M13 11v18M13 20h14M27 16v13' stroke='%23ececea' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='10.5' r='2.2' fill='%236ee7b7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<style>
+  :root{
+    --bg:#0a0a0b; --bg2:#111113; --line:#1f1f23; --text:#ececea; --muted:#8a8a90;
+    --accent:#6ee7b7; --accent-dim:rgba(110,231,183,.12);
+    --sans:'Space Grotesk',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;overflow-x:clip}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--accent);color:var(--bg)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+  /* boot screen */
+  #boot{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:13px;color:var(--muted);transition:opacity .6s,visibility .6s}
+  #boot.done{opacity:0;visibility:hidden}
+  #boot .lines{width:min(320px,80vw)}
+  #boot .lines div{opacity:0;animation:bootIn .25s forwards}
+  #boot .ok{color:var(--accent)}
+  #boot .meter{height:2px;background:var(--line);margin-top:14px;overflow:hidden}
+  #boot .meter span{display:block;height:100%;width:0;background:var(--accent);animation:fill 1.3s ease forwards}
+  @keyframes bootIn{to{opacity:1}}
+  @keyframes fill{to{width:100%}}
+
+  /* progress + cursor */
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:60;box-shadow:0 0 10px var(--accent)}
+  .ring{position:fixed;top:0;left:0;width:34px;height:34px;border:1px solid var(--accent);border-radius:50%;pointer-events:none;z-index:70;
+    transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s,opacity .3s;opacity:0;mix-blend-mode:difference}
+  .ring.big{width:64px;height:64px;background:rgba(110,231,183,.15)}
+  @media (hover:none){.ring{display:none}}
+
+  .spotlight{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(500px circle at var(--x,50%) var(--y,30%),rgba(110,231,183,.06),transparent 60%)}
+
+  /* nav */
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+    padding:16px 6vw;background:rgba(10,10,11,.65);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+  nav.scrolled{border-color:var(--line)}
+  .logo{font-family:var(--mono);font-size:15px;display:flex;align-items:center;gap:10px}
+  .logo .dotc{color:var(--accent)}
+  .mark{width:30px;height:30px;flex:none;transition:transform .4s}
+  .logo:hover .mark{transform:rotate(-8deg) scale(1.08)}
+  .mark .dot{animation:glow 2.4s ease-in-out infinite}
+  @keyframes glow{50%{opacity:.35}}
+  .links{display:flex;gap:28px;font-size:14px;color:var(--muted)}
+  .links a{transition:color .2s;position:relative}
+  .links a::after{content:'';position:absolute;left:0;bottom:-4px;height:1px;width:0;background:var(--accent);transition:width .3s}
+  .links a:hover,.links a.active{color:var(--text)}
+  .links a.active::after{width:100%}
+  @media(max-width:640px){.links{gap:16px;font-size:13px}.links a.hide-sm{display:none}}
+
+  main{position:relative;z-index:1}
+  .wrap{max-width:980px;margin:0 auto;padding:0 6vw}
+  section{padding:110px 0}
+  .label{font-family:var(--mono);font-size:13px;color:var(--accent);margin-bottom:14px;display:block}
+  h2{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.02em;margin-bottom:28px;line-height:1.15}
+</style>
+</head>
+<body>
+
+<div id="boot" aria-hidden="true">
+  <div class="lines">
+    <div style="animation-delay:.05s">&gt; booting ham.dev</div>
+    <div style="animation-delay:.3s">&gt; loading modules <span class="ok">ok</span></div>
+    <div style="animation-delay:.55s">&gt; compiling creativity <span class="ok">ok</span></div>
+    <div style="animation-delay:.8s">&gt; welcome<span class="ok">_</span></div>
+    <div class="meter"><span></span></div>
+  </div>
+</div>
+<div id="progress"></div>
+<div class="ring" id="ring"></div>
+<div class="spotlight" id="spotlight"></div>
+
+<nav id="nav">
+  <a href="#home" class="logo" aria-label="Ham home">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="none" stroke="#2a2a2e" stroke-width="1.5"/><path d="M13 11v18M13 20h14M27 16v13" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/><circle class="dot" cx="27" cy="10.5" r="2.2" fill="#6ee7b7"/></svg>
+    <span>ham<span class="dotc">.</span>dev</span>
+  </a>
+  <div class="links">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience" class="hide-sm">Experience</a>
+    <a href="#projects" class="hide-sm">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <style>
+    .hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:0}
+    #field{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+    .hero::after{content:'';position:absolute;inset:auto 0 0 0;height:160px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+    .hero .wrap{position:relative;z-index:1;width:100%;padding-top:90px;pointer-events:none}
+    .hero .wrap a{pointer-events:auto}
+    .avatar{width:120px;height:120px;border-radius:50%;margin-bottom:28px;border:1px solid var(--line);
+      background:linear-gradient(135deg,#1a1a1d,#0f1f19);display:grid;place-items:center;overflow:hidden;position:relative}
+    .avatar::before{content:'';position:absolute;inset:-2px;border-radius:50%;padding:1px;
+      background:conic-gradient(var(--accent),transparent 40%,transparent 60%,var(--accent));
+      -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 4s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .avatar .mark{width:52px;height:52px}
+    .avatar img{width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;border-radius:50%;position:relative}
+    .hello{font-family:var(--mono);color:var(--muted);font-size:15px;margin-bottom:10px}
+    .hero h1{font-size:clamp(64px,14vw,150px);font-weight:700;letter-spacing:-.05em;line-height:.9;
+      background:linear-gradient(100deg,var(--text) 40%,var(--accent) 50%,var(--text) 60%);background-size:250% 100%;
+      -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s ease-in-out infinite}
+    @keyframes shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+    .typed{margin-top:20px;font-size:clamp(20px,3vw,28px);color:var(--muted);min-height:1.5em}
+    .typed b{color:var(--text);font-weight:500}
+    .caret{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite}
+    @keyframes blink{50%{opacity:0}}
+    .intro{max-width:520px;margin-top:22px;color:var(--muted)}
+    .cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+    .btn{display:inline-block;font-size:14px;padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:rgba(10,10,11,.6);transition:border-color .25s,color .25s,transform .2s}
+    .btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:500}
+    .btn:not(.primary):hover{border-color:var(--accent);color:var(--accent)}
+    .hint{margin-top:56px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+    .hint b{color:var(--accent);font-weight:400}
+  </style>
+  <section class="hero" id="home">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <!-- foto.jpg harus ada di folder yang sama dengan index.html -->
+      <div class="avatar reveal"><img src="foto.jpg" alt="Ham"></div>
+      <div class="hello reveal">// hello world, I'm</div>
+      <h1 class="reveal">Ham.</h1>
+      <div class="typed reveal"><b id="typed"></b><span class="caret"></span></div>
+      <p class="intro reveal">Information Technology student at Telkom University Jakarta. I build simple things for the web, design interfaces in Figma, and I'm learning to make apps.</p>
+      <div class="cta reveal">
+        <a href="#contact" class="btn primary magnet">Get in touch</a>
+        <a href="#about" class="btn magnet">More about me</a>
+      </div>
+      <div class="hint reveal">↳ move your cursor or <b>touch</b> the stars</div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <style>
+    .marquee{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;background:var(--bg2);transform:rotate(-1.5deg) scale(1.03)}
+    .track{display:flex;gap:40px;width:max-content;animation:scroll 28s linear infinite;font-size:clamp(18px,3vw,26px);font-weight:500;white-space:nowrap}
+    .track span{color:var(--muted)}
+    .track i{font-style:normal;color:var(--accent)}
+    @keyframes scroll{to{transform:translateX(-50%)}}
+  </style>
+  <div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+  <!-- ABOUT -->
+  <style>
+    .about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
+    @media(max-width:760px){.about-grid{grid-template-columns:1fr}}
+    .about-text p{color:var(--muted);margin-bottom:16px}
+    .about-text strong{color:var(--text);font-weight:500}
+    .terminal{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:var(--mono);font-size:13px;box-shadow:0 20px 60px -20px rgba(110,231,183,.15)}
+    .term-bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+    .term-bar i{width:10px;height:10px;border-radius:50%;background:#2a2a2e}
+    .term-bar span{margin-left:8px;color:var(--muted);font-size:12px}
+    .term-body{padding:14px;height:250px;overflow-y:auto;cursor:text}
+    .line{white-space:pre-wrap;word-break:break-word;color:var(--muted)}
+    .line.cmd{color:var(--text)}
+    .ok{color:var(--accent)}
+    .term-input{display:flex;gap:8px}
+    .term-input input{flex:1;background:none;border:none;outline:none;color:var(--text);font:inherit;font-size:16px;caret-color:var(--accent)}
+    .prompt{color:var(--accent)}
+    .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 14px}
+    .chips button{font:12px var(--mono);color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;transition:all .2s}
+    .chips button:hover{color:var(--accent);border-color:var(--accent)}
+  </style>
+  <section id="about"><div class="wrap">
+    <span class="label reveal">about</span>
+    <h2 class="reveal scramble">A curious student, building one step at a time.</h2>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>I'm <strong>Ham</strong>, an <strong>Information Technology</strong> student at <strong>Telkom University Jakarta</strong>.</p>
+        <p>I like turning ideas into something you can see and click. Right now I'm comfortable with <strong>HTML, CSS, JavaScript</strong> and <strong>Figma</strong>, and I'm working towards <strong>app development</strong>.</p>
+        <p>I also served in <strong>HMIT</strong>'s Cadre Development division (Kaderisasi) until December 2026.</p>
+      </div>
+      <div class="terminal reveal" id="terminal">
+        <div class="term-bar"><i></i><i></i><i></i><span>ham@portfolio ~ try it</span></div>
+        <div class="term-body" id="termBody">
+          <div class="line">Welcome! Type <span class="ok">help</span> or tap a command.</div>
+          <div class="term-input"><span class="prompt">❯</span><input id="termInput" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal input"></div>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- SKILLS -->
+  <style>
+    .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;perspective:900px}
+    .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:24px;position:relative;overflow:hidden;
+      transition:border-color .3s,transform .15s ease-out;transform-style:preserve-3d}
+    .card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;
+      background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),var(--accent-dim),transparent 60%)}
+    .card:hover{border-color:#2c2c31}
+    .card:hover::before{opacity:1}
+    .card > *{position:relative}
+    .card .icon{font-family:var(--mono);font-size:13px;color:var(--accent);margin-bottom:18px}
+    .card h3{font-size:19px;font-weight:500;margin-bottom:8px}
+    .card p{font-size:14px;color:var(--muted)}
+    .bar{height:3px;background:var(--line);border-radius:3px;margin-top:18px;overflow:hidden}
+    .bar span{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+    .learning{margin-top:16px;border-style:dashed}
+    .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;animation:pulse 1.6s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(110,231,183,.6)}100%{box-shadow:0 0 0 10px rgba(110,231,183,0)}}
+  </style>
+  <section id="skills"><div class="wrap">
+    <span class="label reveal">skills</span>
+    <h2 class="reveal scramble">What I work with.</h2>
+    <div class="skills">
+      <div class="card tilt reveal">
+        <div class="icon">&lt;/&gt;</div>
+        <h3>HTML &amp; CSS</h3>
+        <p>Building page structure, layouts and responsive styling.</p>
+        <div class="bar"><span data-w="60%"></span></div>
+      </div>
+      <div class="card tilt reveal">
+        <div class="icon">{ js }</div>
+        <h3>JavaScript</h3>
+        <p>Adding interactivity: DOM, events and small UI logic.</p>
+        <div class="bar"><span data-w="40%"></span></div>
+      </div>
+      <div class="card tilt reveal">
+        <div class="icon">◇ ui</div>
+        <h3>Figma / UI Design</h3>
+        <p>Wireframes, mockups and clean interface layouts.</p>
+        <div class="bar"><span data-w="50%"></span></div>
+      </div>
+    </div>
+    <div class="card learning reveal">
+      <div class="icon"><span class="pulse"></span>currently learning</div>
+      <h3>App Development</h3>
+      <p>Learning how to build mobile apps — the next step after the web basics.</p>
+    </div>
+  </div></section>
+
+  <!-- EXPERIENCE -->
+  <style>
+    .timeline{border-left:1px solid var(--line);padding-left:28px}
+    .exp{position:relative}
+    .exp::before{content:'';position:absolute;left:-33px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--accent);box-shadow:0 0 0 4px var(--bg)}
+    .when{font-family:var(--mono);font-size:12px;color:var(--muted)}
+    .exp h3{font-size:22px;font-weight:500;margin:4px 0 2px}
+    .org{color:var(--accent);font-size:15px;margin-bottom:12px}
+    .exp p{color:var(--muted);max-width:560px}
+    .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .tag{font-family:var(--mono);font-size:12px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+  </style>
+  <section id="experience"><div class="wrap">
+    <span class="label reveal">experience</span>
+    <h2 class="reveal scramble">Organization.</h2>
+    <div class="timeline">
+      <div class="exp reveal">
+        <div class="when">2025 — Dec 2026</div>
+        <h3>Cadre Development Division (Kaderisasi)</h3>
+        <div class="org">HMIT · Kabinet Aryasa 2025/2026</div>
+        <p>Served in the Information Technology student association for a full cabinet term, helping develop and guide members through the association's cadre program.</p>
+        <div class="tags"><span class="tag">teamwork</span><span class="tag">event organizing</span><span class="tag">communication</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- PROJECTS -->
+  <style>
+    .soon{border:1px dashed var(--line);border-radius:14px;padding:56px 24px;text-align:center;position:relative;overflow:hidden}
+    .soon::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(110,231,183,.06),transparent);transform:translateX(-100%);animation:sweep 3s infinite}
+    @keyframes sweep{to{transform:translateX(100%)}}
+    .soon .big{font-family:var(--mono);font-size:clamp(18px,3vw,24px);margin-bottom:10px}
+    .soon p{color:var(--muted);max-width:420px;margin:0 auto}
+    .dots span{animation:dot 1.4s infinite;opacity:0}
+    .dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+    @keyframes dot{40%{opacity:1}100%{opacity:0}}
+  </style>
+  <section id="projects"><div class="wrap">
+    <span class="label reveal">projects</span>
+    <h2 class="reveal scramble">Things I've built.</h2>
+    <div class="soon reveal">
+      <div class="big">coming soon<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+      <p>Projects are on the way. This website is the first one — more soon.</p>
+    </div>
+  </div></section>
+
+  <!-- CONTACT -->
+  <style>
+    .contact{text-align:center;padding-bottom:90px}
+    .contact h2{font-size:clamp(40px,8vw,84px);margin-bottom:16px;letter-spacing:-.04em}
+    .contact p{color:var(--muted);margin-bottom:34px}
+    .ig{display:inline-flex;align-items:center;gap:10px;font-size:18px;padding:15px 30px;border:1px solid var(--line);border-radius:999px;transition:border-color .25s,color .25s,transform .2s}
+    .ig:hover{border-color:var(--accent);color:var(--accent)}
+    footer{position:relative;z-index:1;text-align:center;padding:30px;font-family:var(--mono);font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+    .reveal.in{opacity:1;transform:none}
+    #matrix{position:fixed;inset:0;z-index:90;display:none;cursor:pointer}
+  </style>
+  <section class="contact" id="contact"><div class="wrap">
+    <span class="label reveal">contact</span>
+    <h2 class="reveal scramble">Let's talk.</h2>
+    <p class="reveal">Want to collaborate or just say hi? Send me a DM.</p>
+    <a class="ig magnet reveal" href="https://instagram.com/ilhamzx_" target="_blank" rel="noopener">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+      @ilhamzx_
+    </a>
+  </div></section>
+</main>
+
+<footer>© <span id="year"></span> Ham — built &amp; deployed by me. <span style="opacity:.5">psst… type "matrix" in the terminal</span></footer>
+<canvas id="matrix" aria-hidden="true"></canvas>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* boot screen */
+const boot = document.getElementById('boot');
+setTimeout(() => boot.classList.add('done'), reduce ? 0 : 1500);
+
+/* scroll progress + nav */
+const prog = document.getElementById('progress');
+const nav = document.getElementById('nav');
+const navLinks = [...document.querySelectorAll('.links a')];
+const sections = [...document.querySelectorAll('section[id]')];
+function onScroll(){
+  const max = document.documentElement.scrollHeight - innerHeight;
+  prog.style.width = (max > 0 ? scrollY / max * 100 : 0) + '%';
+  nav.classList.toggle('scrolled', scrollY > 20);
+  let cur = '';
+  sections.forEach(s => { if (scrollY >= s.offsetTop - 200) cur = s.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+}
+addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* spotlight + custom cursor */
+const spot = document.getElementById('spotlight');
+const ring = document.getElementById('ring');
+let rx = 0, ry = 0, tx = 0, ty = 0;
+addEventListener('pointermove', e => {
+  spot.style.setProperty('--x', e.clientX + 'px');
+  spot.style.setProperty('--y', e.clientY + 'px');
+  tx = e.clientX; ty = e.clientY; ring.style.opacity = 1;
+});
+if (fine) {
+  (function follow(){
+    rx += (tx - rx) * .18; ry += (ty - ry) * .18;
+    ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+    requestAnimationFrame(follow);
+  })();
+  document.querySelectorAll('a,button,.term-body').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('big'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('big'));
+  });
+}
+
+/* magnetic buttons */
+if (fine && !reduce) document.querySelectorAll('.magnet').forEach(b => {
+  b.addEventListener('pointermove', e => {
+    const r = b.getBoundingClientRect();
+    b.style.transform = `translate(${(e.clientX - r.left - r.width/2) * .3}px,${(e.clientY - r.top - r.height/2) * .4}px)`;
+  });
+  b.addEventListener('pointerleave', () => b.style.transform = '');
+});
+
+/* 3D tilt + glow cards */
+document.querySelectorAll('.card').forEach(c => {
+  c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    c.style.setProperty('--mx', x + 'px');
+    c.style.setProperty('--my', y + 'px');
+    if (fine && !reduce && c.classList.contains('tilt'))
+      c.style.transform = `rotateY(${(x / r.width - .5) * 14}deg) rotateX(${(.5 - y / r.height) * 14}deg) translateZ(0)`;
+  });
+  c.addEventListener('pointerleave', () => c.style.transform = '');
+});
+
+/* typing effect */
+const roles = ['IT Student', 'Frontend Learner', 'UI Enthusiast', 'Future App Developer'];
+const typed = document.getElementById('typed');
+let ri = 0, ci = 0, del = false;
+(function type(){
+  const w = roles[ri];
+  typed.textContent = w.slice(0, ci);
+  if (!del && ci < w.length) ci++;
+  else if (del && ci > 0) ci--;
+  else if (!del) { del = true; return setTimeout(type, 1600); }
+  else { del = false; ri = (ri + 1) % roles.length; }
+  setTimeout(type, del ? 45 : 85);
+})();
+
+/* marquee */
+const words = ['HTML', 'CSS', 'JavaScript', 'Figma', 'UI Design', 'App Dev', 'Telkom University', 'Always learning'];
+const half = words.map(w => `<span>${w}</span><i>✦</i>`).join('');
+document.getElementById('track').innerHTML = half + half;
+
+/* text scramble */
+const glyphs = '!<>-_\\/[]{}—=+*^?#01';
+function scramble(el){
+  const final = el.textContent;
+  let frame = 0;
+  const total = 28;
+  (function tick(){
+    const done = Math.floor(frame / total * final.length);
+    el.textContent = final.split('').map((ch, i) =>
+      i < done || ch === ' ' ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]).join('');
+    if (++frame <= total) requestAnimationFrame(tick); else el.textContent = final;
+  })();
+}
+
+/* reveal on scroll */
+const revealer = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    const t = en.target;
+    t.classList.add('in');
+    t.querySelectorAll('.bar span').forEach(b => b.style.width = b.dataset.w);
+    if (t.classList.contains('scramble') && !reduce) scramble(t);
+    revealer.unobserve(t);
+  });
+}, {threshold: .15});
+document.querySelectorAll('.reveal').forEach(el => revealer.observe(el));
+
+/* particle constellation */
+const cv = document.getElementById('field');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, pts = [], running = true;
+const mouse = {x: -9999, y: -9999};
+function sizeField(){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.min(110, Math.floor(W * H / 11000));
+  pts = Array.from({length: n}, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
+    r: Math.random() * 1.6 + .4
+  }));
+}
+const fieldRO = new ResizeObserver(sizeField);
+fieldRO.observe(cv);
+const hero = document.getElementById('home');
+function setMouse(e){ const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; }
+hero.addEventListener('pointermove', setMouse);
+hero.addEventListener('pointerdown', e => {
+  setMouse(e);
+  pts.forEach(p => {
+    const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy) || 1;
+    if (d < 220) { p.vx += dx / d * 4; p.vy += dy / d * 4; }
+  });
+});
+hero.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+const fieldIO = new IntersectionObserver(([en]) => { running = en.isIntersecting; if (running) draw(); });
+fieldIO.observe(hero);
+const LINK = 120, PULL = 160;
+function draw(){
+  ctx.clearRect(0, 0, W, H);
+  for (const p of pts) {
+    const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx, dy);
+    if (d < PULL && d > 1) { p.vx += dx / d * .04; p.vy += dy / d * .04; }
+    p.vx *= .985; p.vy *= .985;
+    const sp = Math.hypot(p.vx, p.vy);
+    if (sp < .15) { p.vx += (Math.random() - .5) * .05; p.vy += (Math.random() - .5) * .05; }
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+    p.x = Math.max(0, Math.min(W, p.x)); p.y = Math.max(0, Math.min(H, p.y));
+  }
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    for (let j = i + 1; j < pts.length; j++) {
+      const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < LINK) {
+        ctx.strokeStyle = `rgba(110,231,183,${(1 - d / LINK) * .28})`;
+        ctx.lineWidth = .7;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+    const md = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+    if (md < PULL) {
+      ctx.strokeStyle = `rgba(110,231,183,${(1 - md / PULL) * .55})`;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+    }
+    ctx.fillStyle = md < PULL ? '#6ee7b7' : 'rgba(236,236,234,.55)';
+    ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+  }
+  if (running && !reduce) requestAnimationFrame(draw);
+}
+draw();
+
+/* matrix rain easter egg */
+const mx = document.getElementById('matrix');
+const mctx = mx.getContext('2d');
+let mOn = false;
+function matrix(){
+  if (mOn) return;
+  mOn = true; mx.style.display = 'block';
+  mx.width = innerWidth; mx.height = innerHeight;
+  const fs = 16, cols = Math.ceil(mx.width / fs), drops = Array(cols).fill(0).map(() => Math.random() * -50);
+  const chars = 'アイウエオカキクケコ01HAMDEV<>{}';
+  const start = performance.now();
+  (function rain(now){
+    mctx.fillStyle = 'rgba(10,10,11,.12)'; mctx.fillRect(0, 0, mx.width, mx.height);
+    mctx.fillStyle = '#6ee7b7'; mctx.font = fs + 'px JetBrains Mono, monospace';
+    drops.forEach((y, i) => {
+      mctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fs, y * fs);
+      drops[i] = y * fs > mx.height && Math.random() > .97 ? 0 : y + 1;
+    });
+    if (mOn && now - start < 5000) requestAnimationFrame(rain); else stopMatrix();
+  })(start);
+}
+function stopMatrix(){ mOn = false; mx.style.display = 'none'; mctx.clearRect(0, 0, mx.width, mx.height); }
+mx.addEventListener('click', stopMatrix);
+
+/* mini terminal */
+const body = document.getElementById('termBody');
+const input = document.getElementById('termInput');
+const inputRow = input.parentElement;
+const cmds = {
+  help: 'commands: about, skills, learning, hmit, contact, matrix, clear',
+  about: 'Ham — IT student at Telkom University Jakarta.',
+  skills: 'HTML & CSS · JavaScript · Figma / UI Design',
+  learning: 'Currently learning: App Development',
+  hmit: 'HMIT · Kabinet Aryasa 2025/2026 · Kaderisasi (2025 – Dec 2026)',
+  contact: 'Instagram → @ilhamzx_',
+  sudo: 'nice try ;)',
+  matrix: 'wake up, neo... (click to exit)',
+};
+function print(text, cls){
+  const d = document.createElement('div');
+  d.className = 'line' + (cls ? ' ' + cls : '');
+  d.textContent = text;
+  body.insertBefore(d, inputRow);
+  body.scrollTop = body.scrollHeight;
+}
+function run(raw){
+  const v = raw.trim().toLowerCase();
+  if (!v) return;
+  print('❯ ' + v, 'cmd');
+  if (v === 'clear') { body.querySelectorAll('.line').forEach(l => l.remove()); return; }
+  print(cmds[v] || `command not found: ${v} — type "help"`);
+  if (v === 'matrix' && !reduce) setTimeout(matrix, 400);
+}
+input.addEventListener('keydown', e => { if (e.key === 'Enter') { run(input.value); input.value = ''; } });
+body.addEventListener('click', () => input.focus({preventScroll: true}));
+const chips = document.getElementById('chips');
+chips.innerHTML = ['help', 'skills', 'hmit', 'contact', 'matrix'].map(c => `<button type="button" data-c="${c}">${c}</button>`).join('');
+chips.addEventListener('click', e => { const c = e.target.dataset.c; if (c) run(c); });
+}
+</script>
+</body>
+</html>
