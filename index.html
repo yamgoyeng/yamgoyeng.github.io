@@ -580,7 +580,7 @@ function run(raw){
 input.addEventListener('keydown', e => { if (e.key === 'Enter') { run(input.value); input.value = ''; } });
 body.addEventListener('click', () => input.focus({preventScroll: true}));
 const chips = document.getElementById('chips');
-chips.innerHTML = ['help', 'skills', 'hmit', 'contact', 'matrix'].map(c => `<button type="button" data-c="${c}">${c}</button>`).join('');
+chips.innerHTML = ['help', 'skills', 'contact', 'matrix'].map(c => `<button type="button" data-c="${c}">${c}</button>`).join('');
 chips.addEventListener('click', e => { const c = e.target.dataset.c; if (c) run(c); });
 }
 </script>
